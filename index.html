@@ -14,7 +14,6 @@
     <!-- HOME PAGE -->
     <section id="homePage" class="page">
       <div class="main-heart">💗</div>
-
       <p class="eyebrow">WELCOME TO OUR LITTLE WORLD</p>
       <h1>Hey Shundori! ❤️</h1>
       <p class="subtitle">Tomar jonno chotto kichu surprise ache!</p>
@@ -35,6 +34,13 @@
           <button class="option-btn">Open Surprise 💌</button>
         </div>
 
+        <div class="option-card" id="reasonsOption">
+          <div class="option-icon">💝</div>
+          <h2>100 Reasons</h2>
+          <p>Why I Love You!</p>
+          <button class="option-btn">Discover Reasons ❤️</button>
+        </div>
+
       </div>
     </section>
 
@@ -44,20 +50,28 @@
 
       <button class="back-btn" id="backLove">← Back</button>
 
-      <div class="main-heart">💗</div>
+      <div id="loveQuestion">
+        <div class="main-heart">💗</div>
+        <p class="eyebrow">EKTA KOTHA JIGGESH KORBO...</p>
+        <h1>Tumi ki amake<br>valobasho? 🥺</h1>
+        <p class="subtitle">Mon theke answer dio kintu! 💕</p>
 
-      <p class="eyebrow">EKTA KOTHA JIGGESH KORBO...</p>
+        <div class="buttons">
+          <button class="yes-btn" id="yesBtn">Hae! ❤️</button>
+          <button class="no-btn" id="noBtn">Na 😒</button>
+        </div>
 
-      <h1>Tumi ki amake<br>valobasho? 🥺</h1>
-
-      <p class="subtitle">Mon theke answer dio kintu! 💕</p>
-
-      <div class="buttons">
-        <button class="yes-btn" id="yesBtn">Hae! ❤️</button>
-        <button class="no-btn" id="noBtn">Na 😒</button>
+        <p class="hint">Ektu bhebe bolo... 😊</p>
       </div>
 
-      <p class="hint">Ektu bhebe bolo... 😊</p>
+      <div id="loveSuccess" class="hidden">
+        <div class="main-heart">💖</div>
+        <p class="eyebrow">AMI JANTAM!</p>
+        <h1>Jantam tumi amake valobasho! 🥰</h1>
+        <p class="subtitle">Ami-o tomake onek onek valobashi!</p>
+        <div class="success-emoji">😘 💋 ❤️</div>
+        <p class="hint">You made my day! 💗</p>
+      </div>
 
     </section>
 
@@ -68,18 +82,13 @@
       <button class="back-btn" id="backScratch">← Back</button>
 
       <div class="main-heart">🎁</div>
-
       <p class="eyebrow">A SPECIAL SURPRISE FOR YOU</p>
-
       <h1>Ekta Surprise Ache! 💗</h1>
-
-      <p class="subtitle">
-        Nicher card ta scratch kore dekho! 🥺
-      </p>
+      <p class="subtitle">Nicher card ta scratch kore dekho! 🥺</p>
 
       <div class="scratch-wrapper">
 
-        <div class="scratch-message" id="scratchMessage">
+        <div class="scratch-message">
           <div class="message-content">
             <div class="message-heart">💖</div>
             <h2>Tumi Amar Shobcheye Priyo! ❤️</h2>
@@ -96,10 +105,47 @@
       </div>
 
       <p class="scratch-hint" id="scratchHint">
-        👆 Ekhane finger ba mouse diye scratch koro!
+        👆 Finger ba mouse diye scratch koro!
       </p>
 
       <p class="hint">Only for my favourite person! 💕</p>
+    </section>
+
+
+    <!-- 100 REASONS PAGE -->
+    <section id="reasonsPage" class="page hidden">
+
+      <button class="back-btn" id="backReasons">← Back</button>
+
+      <div class="main-heart">💝</div>
+
+      <p class="eyebrow">A LITTLE SOMETHING FROM MY HEART</p>
+      <h1>100 Reasons Why I Love You ❤️</h1>
+
+      <p class="subtitle">
+        Protita heart-e click koro, ekta reason pabe! 🥺
+      </p>
+
+      <div class="progress-info">
+        <span id="reasonCount">0 / 100 Reasons Discovered</span>
+        <span>💗</span>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <div class="reason-display" id="reasonDisplay">
+        <div class="reason-icon">💌</div>
+        <h2>Your reasons are waiting!</h2>
+        <p>Ekta heart select koro ❤️</p>
+      </div>
+
+      <div class="heart-grid" id="heartGrid"></div>
+
+      <p class="hint">
+        Every heart has a little piece of my love! 💕
+      </p>
 
     </section>
 

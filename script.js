@@ -2,6 +2,7 @@
 const homePage = document.getElementById("homePage");
 const lovePage = document.getElementById("lovePage");
 const scratchPage = document.getElementById("scratchPage");
+const reasonsPage = document.getElementById("reasonsPage");
 
 const noBtn = document.getElementById("noBtn");
 const yesBtn = document.getElementById("yesBtn");
@@ -15,9 +16,9 @@ const scratchHint = document.getElementById("scratchHint");
 // PAGE NAVIGATION
 
 function showPage(page) {
-  homePage.classList.add("hidden");
-  lovePage.classList.add("hidden");
-  scratchPage.classList.add("hidden");
+  [homePage, lovePage, scratchPage, reasonsPage].forEach(p => {
+    p.classList.add("hidden");
+  });
 
   page.classList.remove("hidden");
 }
@@ -31,11 +32,19 @@ document.getElementById("scratchOption").addEventListener("click", () => {
   setTimeout(setupScratch, 50);
 });
 
+document.getElementById("reasonsOption").addEventListener("click", () => {
+  showPage(reasonsPage);
+});
+
 document.getElementById("backLove").addEventListener("click", () => {
   showPage(homePage);
 });
 
 document.getElementById("backScratch").addEventListener("click", () => {
+  showPage(homePage);
+});
+
+document.getElementById("backReasons").addEventListener("click", () => {
   showPage(homePage);
 });
 
@@ -65,12 +74,12 @@ function moveNoButton() {
 
 noBtn.addEventListener("mouseenter", moveNoButton);
 
-noBtn.addEventListener("touchstart", (event) => {
+noBtn.addEventListener("touchstart", event => {
   event.preventDefault();
   moveNoButton();
 }, { passive: false });
 
-noBtn.addEventListener("click", (event) => {
+noBtn.addEventListener("click", event => {
   event.preventDefault();
   moveNoButton();
 });
@@ -79,52 +88,35 @@ noBtn.addEventListener("click", (event) => {
 // YES BUTTON
 
 yesBtn.addEventListener("click", () => {
-
-  lovePage.innerHTML = `
-    <div class="main-heart">💖</div>
-
-    <p class="eyebrow">AMI JANTAM!</p>
-
-    <h1>Jantam tumi amake valobasho! 🥰</h1>
-
-    <p class="subtitle">
-      Ami-o tomake onek onek valobashi!
-    </p>
-
-    <div style="font-size:45px;margin-top:20px;">
-      😘 💋 ❤️
-    </div>
-
-    <p class="hint">You made my day! 💗</p>
-
-    <button class="option-btn" style="max-width:150px;margin-top:20px;"
-      onclick="showPage(homePage)">
-      ← Home
-    </button>
-  `;
-
+  document.getElementById("loveQuestion").classList.add("hidden");
+  document.getElementById("loveSuccess").classList.remove("hidden");
   createHearts();
 });
 
 
-// SCRATCH CARD SETUP
+// SCRATCH CARD
 
 let isDrawing = false;
 let scratchCompleted = false;
 let lastCheck = 0;
 
 function setupScratch() {
-
   const rect = canvas.getBoundingClientRect();
   const dpr = window.devicePixelRatio || 1;
+
+  canvas.style.display = "block";
+  canvas.style.opacity = "1";
+  canvas.style.transition = "none";
 
   canvas.width = Math.round(rect.width * dpr);
   canvas.height = Math.round(rect.height * dpr);
 
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.globalCompositeOperation = "source-over";
 
-  // Scratch cover design
-  const gradient = ctx.createLinearGradient(0, 0, rect.width, rect.height);
+  const gradient = ctx.createLinearGradient(
+    0, 0, rect.width, rect.height
+  );
 
   gradient.addColorStop(0, "#ff85b3");
   gradient.addColorStop(0.5, "#ff5b9c");
@@ -133,32 +125,31 @@ function setupScratch() {
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, rect.width, rect.height);
 
-  // Decorative hearts
   ctx.fillStyle = "rgba(255,255,255,0.22)";
   ctx.font = "25px Arial";
   ctx.fillText("♡", 25, 40);
   ctx.fillText("♡", rect.width - 55, rect.height - 25);
-  ctx.fillText("♡", rect.width - 65, 45);
 
-  // Cover text
   ctx.fillStyle = "white";
   ctx.textAlign = "center";
   ctx.font = "bold 19px Arial";
   ctx.fillText("SCRATCH ME! 💗", rect.width / 2, rect.height / 2 - 8);
 
   ctx.font = "13px Arial";
-  ctx.fillText("Your surprise is waiting...", rect.width / 2, rect.height / 2 + 20);
+  ctx.fillText(
+    "Your surprise is waiting...",
+    rect.width / 2,
+    rect.height / 2 + 20
+  );
 
   ctx.globalCompositeOperation = "destination-out";
 
   scratchCompleted = false;
   isDrawing = false;
+  lastCheck = 0;
 
-  scratchHint.textContent = "👆 Ekhane finger ba mouse diye scratch koro!";
+  scratchHint.textContent = "👆 Finger ba mouse diye scratch koro!";
 }
-
-
-// SCRATCH MOVEMENT
 
 function getPosition(event) {
   const rect = canvas.getBoundingClientRect();
@@ -170,7 +161,6 @@ function getPosition(event) {
 }
 
 function startScratch(event) {
-
   if (scratchCompleted) return;
 
   isDrawing = true;
@@ -187,7 +177,6 @@ function startScratch(event) {
 }
 
 function scratch(event) {
-
   if (!isDrawing || scratchCompleted) return;
 
   const pos = getPosition(event);
@@ -202,7 +191,6 @@ function scratch(event) {
   ctx.beginPath();
   ctx.moveTo(pos.x, pos.y);
 
-  // Check scratch progress periodically
   const now = Date.now();
 
   if (now - lastCheck > 250) {
@@ -216,11 +204,7 @@ function stopScratch() {
   ctx.beginPath();
 }
 
-
-// SCRATCH PROGRESS
-
 function checkScratchProgress() {
-
   if (scratchCompleted) return;
 
   const imageData = ctx.getImageData(
@@ -232,7 +216,6 @@ function checkScratchProgress() {
   let transparent = 0;
   let total = 0;
 
-  // Sample pixels to estimate scratched area
   for (let i = 3; i < data.length; i += 32) {
     total++;
 
@@ -241,22 +224,15 @@ function checkScratchProgress() {
     }
   }
 
-  const percentage = transparent / total;
-
-  if (percentage > 0.50) {
+  if (transparent / total > 0.50) {
     revealSurprise();
   }
 }
 
-
-// REVEAL SURPRISE
-
 function revealSurprise() {
-
   scratchCompleted = true;
   isDrawing = false;
 
-  // Remove scratch cover smoothly
   canvas.style.transition = "opacity 0.7s ease";
   canvas.style.opacity = "0";
 
@@ -268,6 +244,190 @@ function revealSurprise() {
 
   createHearts();
 }
+
+canvas.addEventListener("pointerdown", startScratch);
+canvas.addEventListener("pointermove", scratch);
+canvas.addEventListener("pointerup", stopScratch);
+canvas.addEventListener("pointercancel", stopScratch);
+canvas.addEventListener("lostpointercapture", stopScratch);
+
+
+// 100 REASONS
+
+const reasons = [
+  "Tomar shundor hashi-r jonno! 😊",
+  "Tumi amake happy rakho.",
+  "Tomar chokher mayar jonno.",
+  "Tumi amar kotha shuno.",
+  "Tomar cute expression-er jonno.",
+  "Tumi amar best friend.",
+  "Tomar sathe kotha bolte valo lage.",
+  "Tumi amar din-ta shundor kore dao.",
+  "Tomar care korar jonno.",
+  "Tumi amar favourite person.",
+
+  "Tomar sathe future imagine kori.",
+  "Tumi amar mon valo kore dao.",
+  "Tomar voice shunte valo lage.",
+  "Tomar paglami amar valo lage.",
+  "Tumi amake bujhte cheshta koro.",
+  "Tomar sathe time spend korte chai.",
+  "Tumi amar safe place.",
+  "Tomar smile amar weakness.",
+  "Tumi amar life-e special.",
+  "Tomar chotto chotto obhiman-er jonno.",
+
+  "Tumi amar upor trust koro.",
+  "Tomar sathe shopno dekhte valo lage.",
+  "Tumi amar moner manush.",
+  "Tomar message pele valo lage.",
+  "Tumi amar boring din-o special koro.",
+  "Tomar kindness-er jonno.",
+  "Tumi amake motivate koro.",
+  "Tomar sathe hasahashi korte valo lage.",
+  "Tumi amar shanti.",
+  "Tumi amar favourite notification.",
+
+  "Tomar cute rag-er jonno.",
+  "Tumi amar pashe thako.",
+  "Tomar sathe ghurte chai.",
+  "Tumi amar kache onek precious.",
+  "Tomar honesty-r jonno.",
+  "Tumi amar chotto prithibi.",
+  "Tomar sathe golpo korte valo lage.",
+  "Tumi amake special feel korau.",
+  "Tomar bhalobashar jonno.",
+  "Tumi amar heart-er favourite.",
+
+  "Tomar sathe brishti dekhte chai.",
+  "Tumi amar moner shobcheye kacher.",
+  "Tomar chotto care amar onek valo lage.",
+  "Tumi amar happiness.",
+  "Tomar sathe memories banate chai.",
+  "Tumi amar favourite human.",
+  "Tomar sathe shopno puron korte chai.",
+  "Tumi amar inspiration.",
+  "Tumi amar kache priceless.",
+  "Tomar jonno amar mukhe hashi ashe.",
+
+  "Tumi amake nijer moto thakte dao.",
+  "Tomar sathe silence-o valo lage.",
+  "Tumi amar favourite story.",
+  "Tomar sathe protita moment special.",
+  "Tumi amar moner shobcheye shundor jayga.",
+  "Tomar chotto chotto surprise-er jonno.",
+  "Tumi amar din-er best part.",
+  "Tomar sathe coffee khete chai.",
+  "Tumi amar comfort person.",
+  "Tomar sathe shob kichu share korte chai.",
+
+  "Tumi amar moner kotha bujho.",
+  "Tomar sathe sunset dekhte chai.",
+  "Tumi amar dream partner.",
+  "Tomar cute kotha bolar jonno.",
+  "Tumi amar kache onek important.",
+  "Tomar sathe protidin kotha bolte chai.",
+  "Tumi amar favourite habit.",
+  "Tomar sathe old hote chai.",
+  "Tumi amar chotto happiness.",
+  "Tumi amar jiboner shundor ekta gift.",
+
+  "Tomar sathe notun jayga explore korte chai.",
+  "Tumi amar moner shobcheye priyo.",
+  "Tomar sathe future build korte chai.",
+  "Tumi amar inspiration to be better.",
+  "Tomar sathe protita season enjoy korte chai.",
+  "Tumi amar favourite memory maker.",
+  "Tomar sathe shob badha par korte chai.",
+  "Tumi amar onek boro blessing.",
+  "Tomar sathe protidin notun kichu shikhte chai.",
+  "Tumi amar heart-er shobcheye special person.",
+
+  "Tumi amar chokhe shobcheye shundor.",
+  "Tomar sathe chotto chotto adventure chai.",
+  "Tumi amar forever favourite.",
+  "Tomar jonno ami aro bhalo hote chai.",
+  "Tumi amar shobcheye priyo surprise.",
+  "Tomar sathe protita birthday celebrate korte chai.",
+  "Tumi amar moner shanti.",
+  "Tumi amar shobcheye shundor golpo.",
+  "Tomar sathe hajar memory banate chai.",
+  "Tumi amar life-er ekta special chapter.",
+
+  "Tumi amar kache shob shomoy special.",
+  "Tomar sathe protita din notun mone hoy.",
+  "Tumi amar favourite person to annoy.",
+  "Tumi amar moner shobcheye shundor onubhuti.",
+  "Tomar sathe shob kichu share korte chai.",
+  "Tumi amar smile-er ekta karon.",
+  "Tomake niye amar onek shopno.",
+  "Tumi amar jiboner onek boro happiness.",
+  "Tomar sathe forever thakte chai.",
+  "Because tumi tumi-i! I Love You! ❤️"
+];
+
+const heartGrid = document.getElementById("heartGrid");
+const reasonDisplay = document.getElementById("reasonDisplay");
+const reasonCount = document.getElementById("reasonCount");
+const progressFill = document.getElementById("progressFill");
+
+const discoveredReasons = new Set();
+
+// Create 100 clickable hearts
+reasons.forEach((reason, index) => {
+
+  const heart = document.createElement("button");
+
+  heart.className = "reason-heart";
+  heart.textContent = "♡";
+  heart.type = "button";
+  heart.setAttribute("aria-label", `Reason ${index + 1}`);
+
+  heart.addEventListener("click", () => {
+
+    // Show selected reason
+    reasonDisplay.innerHTML = `
+      <div class="reason-icon">💖</div>
+      <h2>Reason #${index + 1}</h2>
+      <p>${reason}</p>
+    `;
+
+    // Mark heart as discovered
+    if (!discoveredReasons.has(index)) {
+      discoveredReasons.add(index);
+      heart.classList.add("opened");
+      heart.textContent = "♥";
+    }
+
+    // Update progress
+    const count = discoveredReasons.size;
+
+    reasonCount.textContent =
+      `${count} / 100 Reasons Discovered`;
+
+    progressFill.style.width = `${count}%`;
+
+    // All 100 discovered
+    if (count === 100) {
+      setTimeout(() => {
+        reasonDisplay.innerHTML = `
+          <div class="reason-icon">💝</div>
+          <h2>100 Reasons Completed!</h2>
+          <p>
+            Ei 100 ta reason-o tomar jonno amar
+            bhalobasha explain korar jonno enough na!
+            I Love You Forever! ❤️
+          </p>
+        `;
+
+        createHearts();
+      }, 400);
+    }
+
+  });
+
+  heartGrid.appendChild(heart);
+});
 
 
 // FLOATING HEARTS
@@ -306,12 +466,3 @@ function createHearts() {
     setTimeout(() => heart.remove(), 6000);
   }
 }
-
-
-// SCRATCH EVENTS
-
-canvas.addEventListener("pointerdown", startScratch);
-canvas.addEventListener("pointermove", scratch);
-canvas.addEventListener("pointerup", stopScratch);
-canvas.addEventListener("pointercancel", stopScratch);
-canvas.addEventListener("lostpointercapture", stopScratch);
