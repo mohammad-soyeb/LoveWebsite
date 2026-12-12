@@ -3,6 +3,7 @@ const homePage = document.getElementById("homePage");
 const lovePage = document.getElementById("lovePage");
 const scratchPage = document.getElementById("scratchPage");
 const reasonsPage = document.getElementById("reasonsPage");
+const bubblesPage = document.getElementById("bubblesPage");
 
 const noBtn = document.getElementById("noBtn");
 const yesBtn = document.getElementById("yesBtn");
@@ -16,8 +17,9 @@ const scratchHint = document.getElementById("scratchHint");
 // PAGE NAVIGATION
 
 function showPage(page) {
-  [homePage, lovePage, scratchPage, reasonsPage].forEach(p => {
-    p.classList.add("hidden");
+  [homePage, lovePage, scratchPage, reasonsPage, bubblesPage]
+  .forEach(page => {
+    page.classList.add("hidden");
   });
 
   page.classList.remove("hidden");
@@ -82,6 +84,15 @@ noBtn.addEventListener("touchstart", event => {
 noBtn.addEventListener("click", event => {
   event.preventDefault();
   moveNoButton();
+});
+
+document.getElementById("bubblesOption").addEventListener("click", () => {
+  showPage(bubblesPage);
+  startLoveBubbles();
+});
+
+document.getElementById("backBubbles").addEventListener("click", () => {
+  showPage(homePage);
 });
 
 
@@ -464,5 +475,224 @@ function createHearts() {
     );
 
     setTimeout(() => heart.remove(), 6000);
+  }
+}
+
+// ================================
+// LOVE BUBBLES SYSTEM
+// ================================
+
+const bubbleStage = document.getElementById("bubbleStage");
+const bubbleCount = document.getElementById("bubbleCount");
+const bubbleMessage = document.getElementById("bubbleMessage");
+const bubbleMessageText = document.getElementById("bubbleMessageText");
+const bubbleEmptyMessage = document.getElementById("bubbleEmptyMessage");
+
+const loveNotes = [
+  "Tomar shundor hashi amar din valo kore dey! ❤️",
+  "Tumi amar jiboner shobcheye shundor surprise! 💗",
+  "You are my favourite person! 🥰",
+  "Tomar sathe protita moment special! 💕",
+  "I feel lucky to have you in my life! 💖",
+  "Tumi amar moner shanti! 🌸",
+  "I want to make you smile every day! 😊",
+  "You are my favourite notification! 💌",
+  "Tomake protidin notun kore valobashi! 😘",
+  "My heart belongs to you! ❤️",
+  "Tumi amar shobcheye priyo manush! 💞",
+  "I choose you, today and forever! 💍",
+  "Tomar ekta message amar mukhe hashi ane! 💗",
+  "You make my world beautiful! 🌎",
+  "I love every little thing about you! 💘",
+  "Tomar pashe thaklei amar shobkichu perfect lage! 🥹",
+  "You are my favourite dream! ✨",
+  "Forever sounds beautiful with you! ❤️",
+  "Ami shobshomoy tomar pashe thakte chai! 💕",
+  "Because you are YOU! I Love You! 💝"
+];
+
+let bubbleSpawner = null;
+let poppedBubbles = 0;
+let noteIndex = 0;
+let activeBubbles = new Set();
+
+function startLoveBubbles() {
+  stopLoveBubbles();
+
+  poppedBubbles = 0;
+  noteIndex = 0;
+
+  bubbleCount.textContent = "0";
+  bubbleMessage.classList.add("hidden");
+  bubbleEmptyMessage.classList.remove("hidden");
+
+  bubbleStage.querySelectorAll(
+    ".love-bubble, .bubble-burst-particle, .bubble-burst-ring"
+  ).forEach(element => element.remove());
+
+  spawnLoveBubble();
+
+  bubbleSpawner = setInterval(() => {
+    if (activeBubbles.size < 9) {
+      spawnLoveBubble();
+    }
+  }, 650);
+}
+
+function stopLoveBubbles() {
+  if (bubbleSpawner) {
+    clearInterval(bubbleSpawner);
+    bubbleSpawner = null;
+  }
+
+  activeBubbles.forEach(bubble => {
+    bubble.remove();
+  });
+
+  activeBubbles.clear();
+}
+
+function spawnLoveBubble() {
+  if (bubblesPage.classList.contains("hidden")) return;
+
+  const bubble = document.createElement("button");
+
+  const size = 48 + Math.random() * 35;
+  const stageWidth = bubbleStage.clientWidth;
+  const left = Math.random() * (stageWidth - size);
+  const duration = 5 + Math.random() * 3;
+
+  const symbols = ["♥", "♡", "❤", "💗", "💖"];
+
+  bubble.className = "love-bubble";
+  bubble.type = "button";
+
+  bubble.style.width = size + "px";
+  bubble.style.height = size + "px";
+  bubble.style.left = left + "px";
+  bubble.style.animationDuration = duration + "s";
+
+  const heart = document.createElement("span");
+
+  heart.textContent =
+    symbols[Math.floor(Math.random() * symbols.length)];
+
+  bubble.appendChild(heart);
+
+  bubble.addEventListener("click", () => {
+    popLoveBubble(bubble);
+  });
+
+  bubble.addEventListener("animationend", event => {
+    if (event.animationName === "bubbleFall") {
+      activeBubbles.delete(bubble);
+      bubble.remove();
+    }
+  });
+
+  activeBubbles.add(bubble);
+  bubbleStage.appendChild(bubble);
+}
+
+function popLoveBubble(bubble) {
+  if (!activeBubbles.has(bubble)) return;
+
+  const stageRect = bubbleStage.getBoundingClientRect();
+  const bubbleRect = bubble.getBoundingClientRect();
+
+  const x = bubbleRect.left - stageRect.left + bubbleRect.width / 2;
+  const y = bubbleRect.top - stageRect.top + bubbleRect.height / 2;
+
+  activeBubbles.delete(bubble);
+
+  bubble.classList.add("popping");
+
+  poppedBubbles++;
+  bubbleCount.textContent = poppedBubbles;
+
+  bubbleEmptyMessage.classList.add("hidden");
+
+  // Show romantic message
+  const note = loveNotes[noteIndex % loveNotes.length];
+
+  noteIndex++;
+
+  bubbleMessageText.textContent = note;
+  bubbleMessage.classList.remove("hidden");
+
+  bubbleMessage.style.animation = "none";
+  void bubbleMessage.offsetWidth;
+  bubbleMessage.style.animation = "messageAppear .45s ease";
+
+  // Create explosion
+  createBubbleBurst(x, y);
+
+  setTimeout(() => {
+    bubble.remove();
+  }, 300);
+}
+
+function createBubbleBurst(x, y) {
+
+  // Explosion ring
+  const ring = document.createElement("span");
+
+  ring.className = "bubble-burst-ring";
+  ring.style.left = x + "px";
+  ring.style.top = y + "px";
+
+  bubbleStage.appendChild(ring);
+
+  setTimeout(() => ring.remove(), 650);
+
+  // 30 flying particles
+  const particles = [
+    "💗", "💕", "💖", "❤️",
+    "✨", "💘", "♥", "🌸"
+  ];
+
+  for (let i = 0; i < 30; i++) {
+
+    const particle = document.createElement("span");
+
+    const angle = (Math.PI * 2 * i) / 30;
+    const distance = 45 + Math.random() * 95;
+
+    const dx = Math.cos(angle) * distance;
+    const dy = Math.sin(angle) * distance;
+
+    particle.className = "bubble-burst-particle";
+
+    particle.textContent =
+      particles[Math.floor(Math.random() * particles.length)];
+
+    particle.style.left = x + "px";
+    particle.style.top = y + "px";
+
+    particle.style.fontSize = (12 + Math.random() * 14) + "px";
+
+    bubbleStage.appendChild(particle);
+
+    particle.animate(
+      [
+        {
+          transform: "translate(-50%, -50%) scale(.3)",
+          opacity: 1
+        },
+        {
+          transform:
+            `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1.2) rotate(180deg)`,
+          opacity: 0
+        }
+      ],
+      {
+        duration: 700 + Math.random() * 300,
+        easing: "cubic-bezier(.12,.7,.25,1)"
+      }
+    );
+
+    setTimeout(() => {
+      particle.remove();
+    }, 1100);
   }
 }
