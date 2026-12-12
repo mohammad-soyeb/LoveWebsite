@@ -4,28 +4,105 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hey Shundori! ❤️</title>
+  <title>Our Little World ❤️</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <main class="card" id="card">
-    <div class="heart">💗</div>
+  <main class="main-container">
 
-    <p class="eyebrow">EKTA KOTHA JIGGESH KORBO...</p>
+    <!-- HOME PAGE -->
+    <section id="homePage" class="page">
+      <div class="main-heart">💗</div>
 
-    <h1>Tumi ki amake<br>valobasho? 🥺</h1>
+      <p class="eyebrow">WELCOME TO OUR LITTLE WORLD</p>
+      <h1>Hey Shundori! ❤️</h1>
+      <p class="subtitle">Tomar jonno chotto kichu surprise ache!</p>
 
-    <p class="subtitle">
-      Mon theke answer dio kintu! 💕
-    </p>
+      <div class="option-container">
 
-    <div class="buttons">
-      <button class="yes-btn" id="yesBtn">Hae! ❤️</button>
-      <button class="no-btn" id="noBtn">Na 😒</button>
-    </div>
+        <div class="option-card" id="loveOption">
+          <div class="option-icon">🥰</div>
+          <h2>Love Question</h2>
+          <p>Tumi ki amake valobasho?</p>
+          <button class="option-btn">Open Surprise ❤️</button>
+        </div>
 
-    <p class="hint">Ektu bhebe bolo... 😊</p>
+        <div class="option-card" id="scratchOption">
+          <div class="option-icon">🎁</div>
+          <h2>Scratch to Reveal</h2>
+          <p>Scratch kore surprise dekho!</p>
+          <button class="option-btn">Open Surprise 💌</button>
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- LOVE QUESTION PAGE -->
+    <section id="lovePage" class="page hidden">
+
+      <button class="back-btn" id="backLove">← Back</button>
+
+      <div class="main-heart">💗</div>
+
+      <p class="eyebrow">EKTA KOTHA JIGGESH KORBO...</p>
+
+      <h1>Tumi ki amake<br>valobasho? 🥺</h1>
+
+      <p class="subtitle">Mon theke answer dio kintu! 💕</p>
+
+      <div class="buttons">
+        <button class="yes-btn" id="yesBtn">Hae! ❤️</button>
+        <button class="no-btn" id="noBtn">Na 😒</button>
+      </div>
+
+      <p class="hint">Ektu bhebe bolo... 😊</p>
+
+    </section>
+
+
+    <!-- SCRATCH PAGE -->
+    <section id="scratchPage" class="page hidden">
+
+      <button class="back-btn" id="backScratch">← Back</button>
+
+      <div class="main-heart">🎁</div>
+
+      <p class="eyebrow">A SPECIAL SURPRISE FOR YOU</p>
+
+      <h1>Ekta Surprise Ache! 💗</h1>
+
+      <p class="subtitle">
+        Nicher card ta scratch kore dekho! 🥺
+      </p>
+
+      <div class="scratch-wrapper">
+
+        <div class="scratch-message" id="scratchMessage">
+          <div class="message-content">
+            <div class="message-heart">💖</div>
+            <h2>Tumi Amar Shobcheye Priyo! ❤️</h2>
+            <p>
+              Tumi amar jiboner shobcheye shundor surprise.
+              Tomake peye ami onek lucky!
+            </p>
+            <h3>I Love You So Much! 😘</h3>
+          </div>
+        </div>
+
+        <canvas id="scratchCanvas"></canvas>
+
+      </div>
+
+      <p class="scratch-hint" id="scratchHint">
+        👆 Ekhane finger ba mouse diye scratch koro!
+      </p>
+
+      <p class="hint">Only for my favourite person! 💕</p>
+
+    </section>
+
   </main>
 
   <script src="script.js"></script>
